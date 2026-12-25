@@ -128,18 +128,18 @@ async function probeChinaBondHistory(tenor) {
       signal: AbortSignal.timeout(15000)
     });
     const body = await response.text();
-    const title = (body.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1] || "")
+    const title = (body.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "")
       .replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim();
-    const tableRows = [...body.matchAll(/<tr\\b[^>]*>([\\s\\S]*?)<\\/tr>/gi)]
+    const tableRows = [...body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)]
       .slice(0, 18)
-      .map(row => [...row[1].matchAll(/<t[dh]\\b[^>]*>([\\s\\S]*?)<\\/t[dh]>/gi)]
-        .map(cell => cell[1].replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\\s+/g, " ").trim())
+      .map(row => [...row[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)]
+        .map(cell => cell[1].replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim())
         .filter(Boolean))
       .filter(row => row.length);
-    const visibleText = body.replace(/<script[\\s\\S]*?<\\/script>/gi, " ")
-      .replace(/<style[\\s\\S]*?<\\/style>/gi, " ")
+    const visibleText = body.replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
       .replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
-      .replace(/\\s+/g, " ").trim();
+      .replace(/\s+/g, " ").trim();
 
     return {
       ok: response.ok,
@@ -154,7 +154,7 @@ async function probeChinaBondHistory(tenor) {
       pageTitle: title,
       tableRows,
       visibleTextPreview: visibleText.slice(0, 4500),
-      hasYieldLikeValues: /\\d+\\.\\d{2,}\\s*%?/.test(visibleText),
+      hasYieldLikeValues: /\d+\.\d{2,}\s*%?/.test(visibleText),
       note: "Probe only. Confirm returned rows and units before enabling chart data."
     };
   } catch (error) {
