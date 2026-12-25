@@ -107,24 +107,24 @@ async function inspectChinaBondControls() {
       signal: AbortSignal.timeout(12000)
     });
     const html = await response.text();
-    const selects = [...html.matchAll(/<select\\b([^>]*)>([\\s\\S]*?)<\\/select>/gi)].map(match => {
+    const selects = [...html.matchAll(/<select\b([^>]*)>([\s\S]*?)<\/select>/gi)].map(match => {
       const attrs = match[1];
       const body = match[2];
-      const options = [...body.matchAll(/<option\\b([^>]*)>([\\s\\S]*?)<\\/option>/gi)].map(option => ({
-        value: option[1].match(/\\bvalue=[\"']([^\"']*)[\"']/i)?.[1] ?? null,
-        selected: /\\bselected\\b/i.test(option[1]),
-        text: option[2].replace(/<[^>]+>/g, "").replace(/\\s+/g, " ").trim()
+      const options = [...body.matchAll(/<option\b([^>]*)>([\s\S]*?)<\/option>/gi)].map(option => ({
+        value: option[1].match(/\bvalue=[\"']([^\"']*)[\"']/i)?.[1] ?? null,
+        selected: /\bselected\b/i.test(option[1]),
+        text: option[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()
       }));
       return {
-        id: attrs.match(/\\bid=[\"']([^\"']+)[\"']/i)?.[1] ?? null,
-        name: attrs.match(/\\bname=[\"']([^\"']+)[\"']/i)?.[1] ?? null,
+        id: attrs.match(/\bid=[\"']([^\"']+)[\"']/i)?.[1] ?? null,
+        name: attrs.match(/\bname=[\"']([^\"']+)[\"']/i)?.[1] ?? null,
         options
       };
     });
     return {
       ok: response.ok,
       httpStatus: response.status,
-      pageTitle: (html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1] || "").replace(/<[^>]+>/g, "").trim(),
+      pageTitle: (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "").replace(/<[^>]+>/g, "").trim(),
       selects,
       historyQueryPath: "/cbweb-cbrc-web/cbrc/historyQuery",
       queryParameters: ["startDate", "endDate", "gjqx", "qxId", "locale", "mark"]
