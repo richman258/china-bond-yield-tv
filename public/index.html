@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0b1220">\n  <link rel="manifest" href="/manifest.webmanifest">\n  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <meta name="theme-color" content="#0b1220">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <title>中国国债收益率 · Bond Yield TV</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +48,7 @@
     </section>
     <section class="chart-panel">
       <div class="chart-top"><div><div class="chart-title">收益率走势</div><div class="chart-sub">Yield curve history · 单位：%</div></div>
-        <div class="switch" id="ranges"><button data-range="1D" class="active">日线</button><button data-range="1W">1周</button><button data-range="1M">1月</button><button data-range="3M">3月</button><button data-range="1Y">1年</button><button data-range="ALL">全部*</button></div>
+        <div class="switch" id="ranges"><button data-range="1W">1周</button><button data-range="1M">1月</button><button data-range="3M">3月</button><button data-range="1Y" class="active">1年</button><button data-range="ALL">全部*</button></div>
       </div>
       <div class="series"><span class="legend"><i class="swatch"></i>10年期</span><span class="legend"><i class="swatch gold"></i>30年期</span></div>
       <div id="chart"><div class="empty"><div class="empty-inner"><div class="empty-icon">⌁</div><strong>正在接入可靠的国债收益率数据</strong><p>当前显示中债官方历史日线；分时分钟行情仍在寻找可验证的数据源，不会用模拟数据填充。</p></div></div></div>
@@ -78,7 +80,7 @@
     }
     async function loadHistory(range) {
       activeRange = range;
-      const apiRange = range === '1D' ? '1W' : range === 'ALL' ? '1Y' : range;
+      const apiRange = range === 'ALL' ? '1Y' : range;
       document.getElementById('statusText').textContent = '正在加载历史收益率';
       try {
         const [a,b] = await Promise.all([
