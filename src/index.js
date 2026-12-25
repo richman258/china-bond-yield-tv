@@ -162,6 +162,72 @@ async function probeChinaBondHistory(tenor) {
   }
 }
 
+
+async function fetchChinaBondHistory(tenor, range) {
+  if (!["10", "30"].includes(tenor)) {
+    return { ok: false, status: 400, error: "tenor must be 10 or 30" };
+  }
+  const daysByRange = { "1W": 7, "1M": 31, "3M": 92, "1Y": 365, "ALL": 365 };
+  const days = daysByRange[range] || daysByRange["1Y"];
+  const now = new Date(Date.now() + 8 * 60 * 60 * 1000);
+  const endDate = now.toISOString().slice(0, 10);
+  const start = new Date(now.getTime() - days * 86400000);
+  const startDate = start.toISOString().slice(0, 10);
+  const queryUrl = new URL("/cbweb-cbrc-web/cbrc/historyQuery", "https://yield.chinabond.com.cn");
+  queryUrl.search = new URLSearchParams({
+    startDate, endDate, gjqx: tenor, qxId: "hzsylqx", locale: "cn_ZH", mark: "1"
+  }).toString();
+
+  try {
+    const response = await fetch(queryUrl, {
+      headers: { ...HEADERS, "referer": SOURCE_PAGES.chinabond },
+      redirect: "follow",
+      signal: AbortSignal.timeout(18000)
+    });
+    if (!response.ok) {
+      return { ok: false, status: 502, error: "ChinaBond upstream HTTP " + response.status };
+    }
+    const body = await response.text();
+    const rows = [...body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map(row =>
+      [...row[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)]
+        .map(cell => cell[1].replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim())
+        .filter(Boolean)
+    );
+    const data = rows.map(row => {
+      const date = row.find(cell => /^\d{4}-\d{2}-\d{2}$/.test(cell));
+      const candidates = row.filter(cell => /^\d+\.\d{2,4}$/.test(cell));
+      if (!date || !candidates.length) return null;
+      const value = Number(candidates[candidates.length - 1]);
+      if (!Number.isFinite(value) || value < 0.1 || value > 10) return null;
+      return { time: date, value };
+    }).filter(Boolean).filter(point => point.time >= startDate && point.time <= endDate);
+    const unique = [...new Map(data.map(point => [point.time, point])).values()]
+      .sort((a, b) => a.time.localeCompare(b.time));
+    if (!unique.length) {
+      return { ok: false, status: 502, error: "No valid yield rows parsed from ChinaBond response", upstreamStatus: response.status };
+    }
+    const latest = unique[unique.length - 1];
+    const previous = unique.length > 1 ? unique[unique.length - 2] : null;
+    return {
+      ok: true,
+      tenor: tenor + "Y",
+      range,
+      source: "中债国债收益率曲线（中国债券信息网）",
+      unit: "%",
+      startDate,
+      endDate,
+      updatedAt: new Date().toISOString(),
+      latest,
+      previous,
+      changeBp: previous ? Number(((latest.value - previous.value) * 100).toFixed(2)) : null,
+      count: unique.length,
+      data: unique
+    };
+  } catch (error) {
+    return { ok: false, status: 502, error: "ChinaBond request failed: " + String(error).slice(0, 180) };
+  }
+}
+
 async function inspectChinaBondControls() {
   try {
     const response = await fetch(SOURCE_PAGES.chinabond, {
@@ -212,6 +278,15 @@ export default {
       });
     }
 
+
+    if (url.pathname === "/api/history") {
+      const tenor = url.searchParams.get("tenor") || "10";
+      const range = (url.searchParams.get("range") || "1Y").toUpperCase();
+      const result = await fetchChinaBondHistory(tenor, range);
+      const status = result.status || (result.ok ? 200 : 502);
+      delete result.status;
+      return json(result, status);
+    }
 
     if (url.pathname === "/api/history-probe") {
       const tenor = url.searchParams.get("tenor") || "10";
