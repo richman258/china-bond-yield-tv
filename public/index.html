@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <title>中国国债收益率 · Bond Yield TV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#111b2b;--panel2:#0e1726;--line:#223047;--muted:#8291a8;--text:#e8eef8;--green:#31c48d;--red:#ff6b78;--blue:#6ca8ff;--gold:#e6b85c}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,"Noto Sans SC",sans-serif;font-size:14px}
+    .wrap{max-width:1200px;margin:auto;padding:22px 24px 36px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
+    .brand{display:flex;align-items:center;gap:12px}.mark{width:36px;height:36px;border:1px solid #344967;border-radius:11px;display:grid;place-items:center;color:var(--blue);font-weight:800;font-size:18px;background:#14233a}
+    h1{font-size:16px;letter-spacing:.2px;margin:0;font-weight:800}.sub{color:var(--muted);font-size:11px;margin-top:3px;letter-spacing:.7px}
+    .status{display:flex;align-items:center;gap:8px;color:var(--gold);font-size:12px;border:1px solid #51452b;background:#211d16;padding:8px 11px;border-radius:20px}.dot{width:7px;height:7px;background:var(--gold);border-radius:50%}
+    .intro{display:flex;justify-content:space-between;align-items:end;margin-bottom:15px}.eyebrow{color:var(--blue);font-size:10px;font-weight:700;letter-spacing:1.8px}.intro h2{font-size:22px;margin:5px 0 0;letter-spacing:-.5px}.date{color:var(--muted);font:11px "DM Mono",monospace}
+    .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.yield-card{background:linear-gradient(145deg,#142238,#101a2a);border:1px solid var(--line);border-radius:14px;padding:18px 20px;min-height:125px}
+    .card-head{display:flex;justify-content:space-between;align-items:center;color:#a9b8cc;font-size:12px}.tenor{font-weight:700;color:var(--text)}.tag{font:10px "DM Mono",monospace;color:var(--muted);border:1px solid #2c3a50;padding:4px 7px;border-radius:5px}
+    .quote{font:500 30px "DM Mono",monospace;letter-spacing:-1.5px;margin:13px 0 3px;color:#f1f5fb}.quote.pending{font:500 17px "Noto Sans SC",sans-serif;color:var(--muted);letter-spacing:0}.change{font:11px "DM Mono",monospace;color:var(--muted)}
+    .chart-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.chart-top{padding:17px 18px 13px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+    .chart-title{font-size:13px;font-weight:700}.chart-sub{font-size:10px;color:var(--muted);margin-top:4px}.switch{display:flex;gap:3px;background:#0a1321;border:1px solid #26354a;padding:3px;border-radius:8px}
+    .switch button{border:0;background:transparent;color:var(--muted);padding:7px 10px;border-radius:5px;font:11px "DM Mono",monospace;cursor:pointer}.switch button.active{background:#263c5a;color:#eaf2ff}
+    .series{display:flex;gap:16px;padding:12px 18px 0;color:#aebbd0;font-size:11px}.legend{display:flex;align-items:center;gap:7px}.swatch{width:15px;height:3px;border-radius:3px;background:var(--blue)}.swatch.gold{background:var(--gold)}
+    #chart{height:360px;width:100%;position:relative}.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;text-align:center;padding:20px}.empty-inner{max-width:340px}.empty-icon{width:42px;height:42px;border:1px solid #34445c;border-radius:13px;margin:0 auto 13px;display:grid;place-items:center;color:var(--gold);font-size:19px}.empty strong{display:block;font-size:13px;margin-bottom:7px}.empty p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
+    .foot{display:flex;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}.foot span:last-child{text-align:right}
+    .notice{margin-top:14px;padding:12px 14px;border:1px solid #3d382a;background:#191a1b;border-radius:10px;color:#b9b6a9;font-size:11px;line-height:1.7}.notice b{color:#e6d4a2}
+    @media(max-width:600px){.wrap{padding:17px 13px 28px}.top{margin-bottom:22px}.intro h2{font-size:19px}.cards{gap:9px}.yield-card{padding:14px 13px;min-height:112px}.quote{font-size:24px}.chart-top{align-items:flex-start;flex-direction:column}.switch{width:100%;justify-content:space-between}.switch button{flex:1;padding:8px 4px}.series{padding-left:14px}#chart{height:310px}.foot{flex-direction:column}.foot span:last-child{text-align:left}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="brand"><div class="mark">Y</div><div><h1>CHINA BOND YIELD</h1><div class="sub">国债收益率 · MARKET VIEW</div></div></div>
+      <div class="status"><i class="dot"></i><span id="statusText">数据源接入中</span></div>
+    </header>
+    <section class="intro">
+      <div><div class="eyebrow">CHINA GOVERNMENT BONDS</div><h2>中国国债收益率</h2></div>
+      <div class="date" id="today"></div>
+    </section>
+    <section class="cards">
+      <article class="yield-card"><div class="card-head"><span class="tenor">10年期国债收益率</span><span class="tag">10Y CGB</span></div><div class="quote pending" id="y10">等待接入真实行情</div><div class="change" id="c10">暂无有效报价</div></article>
+      <article class="yield-card"><div class="card-head"><span class="tenor">30年期国债收益率</span><span class="tag">30Y CGB</span></div><div class="quote pending" id="y30">等待接入真实行情</div><div class="change" id="c30">暂无有效报价</div></article>
+    </section>
+    <section class="chart-panel">
+      <div class="chart-top"><div><div class="chart-title">收益率走势</div><div class="chart-sub">Yield curve history · 单位：%</div></div>
+        <div class="switch" id="ranges"><button data-range="1D" class="active">分时</button><button data-range="1W">1周</button><button data-range="1M">1月</button><button data-range="3M">3月</button><button data-range="1Y">1年</button><button data-range="ALL">全部</button></div>
+      </div>
+      <div class="series"><span class="legend"><i class="swatch"></i>10年期</span><span class="legend"><i class="swatch gold"></i>30年期</span></div>
+      <div id="chart"><div class="empty"><div class="empty-inner"><div class="empty-icon">⌁</div><strong>正在接入可靠的国债收益率数据</strong><p>行情源完成验证后，这里将显示真实盘中走势和历史曲线。当前不会用模拟数据填充图表。</p></div></div></div>
+      <div class="foot"><span id="source">数据来源：待验证官方/授权数据源</span><span id="updated">最后更新：暂无</span></div>
+    </section>
+    <div class="notice"><b>数据说明</b>：当前为项目搭建阶段，尚未接入经过验证的实时行情接口。页面不会把期货价格、估算值或过期数据冒充国债收益率。分时数据与历史日线将分别验证后再启用。</div>
+  </main>
+  <script>
+    const now = new Date();
+    document.getElementById('today').textContent = new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).format(now);
+    const chartEl = document.getElementById('chart');
+    let chart;
+    if (window.LightweightCharts) {
+      chart = LightweightCharts.createChart(chartEl, {
+        width: chartEl.clientWidth, height: chartEl.clientHeight,
+        layout:{background:{type:'solid',color:'#111b2b'},textColor:'#8291a8',fontFamily:'DM Mono, monospace'},
+        grid:{vertLines:{color:'#1b293b'},horzLines:{color:'#1b293b'}},
+        rightPriceScale:{borderColor:'#29384d'},timeScale:{borderColor:'#29384d',timeVisible:true,secondsVisible:false},
+        crosshair:{vertLine:{color:'#526783',labelBackgroundColor:'#263b58'},horzLine:{color:'#526783',labelBackgroundColor:'#263b58'}}
+      });
+      new ResizeObserver(()=>chart.applyOptions({width:chartEl.clientWidth,height:chartEl.clientHeight})).observe(chartEl);
+    }
+    document.getElementById('ranges').addEventListener('click',e=>{
+      const b=e.target.closest('button'); if(!b)return;
+      document.querySelectorAll('#ranges button').forEach(x=>x.classList.toggle('active',x===b));
+    });
+    fetch('/api/status').then(r=>r.json()).then(s=>{
+      document.getElementById('statusText').textContent=s.marketDataEnabled?'等待行情刷新':'数据源未接入';
+      document.getElementById('source').textContent='数据来源：'+s.source;
+    }).catch(()=>{document.getElementById('statusText').textContent='服务状态未知'});
+  </script>
+</body>
+</html>
