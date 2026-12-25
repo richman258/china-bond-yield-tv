@@ -26,10 +26,10 @@
     .chart-title{font-size:13px;font-weight:700}.chart-sub{font-size:10px;color:var(--muted);margin-top:4px}.switch{display:flex;gap:3px;background:#0a1321;border:1px solid #26354a;padding:3px;border-radius:8px}
     .switch button{border:0;background:transparent;color:var(--muted);padding:7px 10px;border-radius:5px;font:11px "DM Mono",monospace;cursor:pointer}.switch button.active{background:#263c5a;color:#eaf2ff}
     .series{display:flex;gap:16px;padding:12px 18px 0;color:#aebbd0;font-size:11px}.legend{display:flex;align-items:center;gap:7px}.swatch{width:15px;height:3px;border-radius:3px;background:var(--blue)}.swatch.gold{background:var(--gold)}
-    #chart{height:360px;width:100%;position:relative}.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;text-align:center;padding:20px}.empty-inner{max-width:340px}.empty-icon{width:42px;height:42px;border:1px solid #34445c;border-radius:13px;margin:0 auto 13px;display:grid;place-items:center;color:var(--gold);font-size:19px}.empty strong{display:block;font-size:13px;margin-bottom:7px}.empty p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
+    .tv-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tv-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.tv-head{padding:14px 16px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}.tv-head small{display:block;color:var(--muted);font-size:10px;font-weight:400;margin-top:4px}.tradingview-widget-container{height:430px;width:100%}.tradingview-widget-container__widget{height:calc(100% - 32px);width:100%}.tradingview-widget-copyright{font-size:10px;text-align:center;padding:5px;color:var(--muted)}.tradingview-widget-copyright a{color:var(--muted)}.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;text-align:center;padding:20px}.empty-inner{max-width:340px}.empty-icon{width:42px;height:42px;border:1px solid #34445c;border-radius:13px;margin:0 auto 13px;display:grid;place-items:center;color:var(--gold);font-size:19px}.empty strong{display:block;font-size:13px;margin-bottom:7px}.empty p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
     .foot{display:flex;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}.foot span:last-child{text-align:right}
     .notice{margin-top:14px;padding:12px 14px;border:1px solid #3d382a;background:#191a1b;border-radius:10px;color:#b9b6a9;font-size:11px;line-height:1.7}.notice b{color:#e6d4a2}
-    @media(max-width:600px){.wrap{padding:17px 13px 28px}.top{margin-bottom:22px}.intro h2{font-size:19px}.cards{gap:9px}.yield-card{padding:14px 13px;min-height:112px}.quote{font-size:24px}.chart-top{align-items:flex-start;flex-direction:column}.switch{width:100%;justify-content:space-between}.switch button{flex:1;padding:8px 4px}.series{padding-left:14px}#chart{height:310px}.foot{flex-direction:column}.foot span:last-child{text-align:left}}
+    @media(max-width:760px){.tv-grid{grid-template-columns:1fr}.tradingview-widget-container{height:390px}}@media(max-width:600px){.wrap{padding:17px 13px 28px}.top{margin-bottom:22px}.intro h2{font-size:19px}.cards{gap:9px}.yield-card{padding:14px 13px;min-height:112px}.quote{font-size:24px}.chart-top{align-items:flex-start;flex-direction:column}.switch{width:100%;justify-content:space-between}.switch button{flex:1;padding:8px 4px}.series{padding-left:14px}.foot{flex-direction:column}.foot span:last-child{text-align:left}}
   </style>
 </head>
 <body>
@@ -46,80 +46,83 @@
       <article class="yield-card"><div class="card-head"><span class="tenor">10年期国债收益率</span><span class="tag">10Y CGB</span></div><div class="quote pending" id="y10">等待接入真实行情</div><div class="change" id="c10">暂无有效报价</div></article>
       <article class="yield-card"><div class="card-head"><span class="tenor">30年期国债收益率</span><span class="tag">30Y CGB</span></div><div class="quote pending" id="y30">等待接入真实行情</div><div class="change" id="c30">暂无有效报价</div></article>
     </section>
-    <section class="chart-panel">
-      <div class="chart-top"><div><div class="chart-title">收益率走势</div><div class="chart-sub">Yield curve history · 单位：%</div></div>
-        <div class="switch" id="ranges"><button data-range="1D">1日</button><button data-range="1W">1周</button><button data-range="1M">1月</button><button data-range="3M">3月</button><button data-range="1Y" class="active">1年</button><button data-range="ALL">全部*</button></div>
-      </div>
-      <div class="series"><span class="legend"><i class="swatch"></i>10年期</span><span class="legend"><i class="swatch gold"></i>30年期</span></div>
-      <div id="chart"><div class="empty"><div class="empty-inner"><div class="empty-icon">⌁</div><strong>正在接入可靠的国债收益率数据</strong><p>当前显示中债官方历史日线；分时分钟行情仍在寻找可验证的数据源，不会用模拟数据填充。</p></div></div></div>
-      <div class="foot"><span id="source">数据来源：待验证官方/授权数据源</span><span id="updated">最后更新：暂无</span></div>
+    <section class="tv-grid">
+      <article class="tv-panel">
+        <div class="tv-head">10年期国债收益率 · CN10Y<small>TradingView 图表 · 盘中与历史周期</small></div>
+        <div class="tradingview-widget-container">
+          <div class="tradingview-widget-container__widget"></div>
+          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+          {
+            "autosize": true,
+            "symbol": "TVC:CN10Y",
+            "interval": "1",
+            "range": "1D",
+            "timezone": "Asia/Shanghai",
+            "theme": "dark",
+            "style": "2",
+            "locale": "zh_CN",
+            "allow_symbol_change": false,
+            "calendar": false,
+            "support_host": "https://www.tradingview.com"
+          }
+          </script>
+        </div>
+      </article>
+      <article class="tv-panel">
+        <div class="tv-head">30年期国债收益率 · CN30Y<small>TradingView 图表 · 盘中与历史周期</small></div>
+        <div class="tradingview-widget-container">
+          <div class="tradingview-widget-container__widget"></div>
+          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+          {
+            "autosize": true,
+            "symbol": "TVC:CN30Y",
+            "interval": "1",
+            "range": "1D",
+            "timezone": "Asia/Shanghai",
+            "theme": "dark",
+            "style": "2",
+            "locale": "zh_CN",
+            "allow_symbol_change": false,
+            "calendar": false,
+            "support_host": "https://www.tradingview.com"
+          }
+          </script>
+        </div>
+      </article>
     </section>
-    <div class="notice"><b>数据说明</b>：历史日线来自中债国债收益率曲线，当前可查询近1年；“全部*”暂按近1年显示。日线不是盘中分钟行情，实时收益率接口仍待验证。页面不会用期货价格、估算值或模拟数据冒充收益率。</div>
+    <div class="notice"><b>数据说明</b>：下方CN10Y、CN30Y图表由TradingView官方嵌入组件提供，具体数据性质、更新频率及可能的延迟以TradingView页面标注为准；上方报价卡来自中债官方历史日线，并非实时盘中报价。</div>
   </main>
   <script>
     const now = new Date();
     document.getElementById('today').textContent = new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).format(now);
-    const chartEl = document.getElementById('chart');
-    let chart, line10, line30, activeRange = '1Y';
-    if (window.LightweightCharts) {
-      chart = LightweightCharts.createChart(chartEl, {
-        width: chartEl.clientWidth, height: chartEl.clientHeight,
-        layout:{background:{type:'solid',color:'#111b2b'},textColor:'#8291a8',fontFamily:'DM Mono, monospace'},
-        grid:{vertLines:{color:'#1b293b'},horzLines:{color:'#1b293b'}},
-        rightPriceScale:{borderColor:'#29384d'},timeScale:{borderColor:'#29384d',timeVisible:false},
-        crosshair:{vertLine:{color:'#526783',labelBackgroundColor:'#263b58'},horzLine:{color:'#526783',labelBackgroundColor:'#263b58'}}
-      });
-      line10 = chart.addSeries(LightweightCharts.LineSeries,{color:'#6ca8ff',lineWidth:2,priceLineVisible:false,lastValueVisible:true});
-      line30 = chart.addSeries(LightweightCharts.LineSeries,{color:'#e6b85c',lineWidth:2,priceLineVisible:false,lastValueVisible:true});
-      new ResizeObserver(()=>chart.applyOptions({width:chartEl.clientWidth,height:chartEl.clientHeight})).observe(chartEl);
-    }
     function fmtChange(bp) {
       if (bp === null || bp === undefined) return '暂无前一交易日数据';
       const sign = bp > 0 ? '+' : '';
       return sign + bp.toFixed(2) + ' bp（较前一交易日）';
     }
-    async function loadHistory(range) {
-      activeRange = range;
-      const apiRange = range === 'ALL' ? '1Y' : range;
-      document.getElementById('statusText').textContent = '正在加载历史收益率';
+    async function loadLatestHistory() {
+      document.getElementById('statusText').textContent = '正在读取最新历史收益率';
       try {
         const [a,b] = await Promise.all([
-          fetch('/api/history?tenor=10&range='+apiRange).then(r=>r.json()),
-          fetch('/api/history?tenor=30&range='+apiRange).then(r=>r.json())
+          fetch('/api/history?tenor=10&range=1W').then(r=>r.json()),
+          fetch('/api/history?tenor=30&range=1W').then(r=>r.json())
         ]);
         if (!a.ok || !b.ok) throw new Error(a.error || b.error || '历史数据暂不可用');
-        if (chart) {
-          line10.setData(a.data);
-          line30.setData(b.data);
-          chart.timeScale().fitContent();
-        }
         document.getElementById('y10').textContent = a.latest.value.toFixed(4) + '%';
         document.getElementById('y30').textContent = b.latest.value.toFixed(4) + '%';
         document.getElementById('y10').classList.remove('pending');
         document.getElementById('y30').classList.remove('pending');
         document.getElementById('c10').textContent = fmtChange(a.changeBp);
         document.getElementById('c30').textContent = fmtChange(b.changeBp);
-        const empty = chartEl.querySelector('.empty');
-        if (empty) empty.remove();
-        document.getElementById('statusText').textContent = '历史日线已连接 · 实时行情待接入';
-        document.getElementById('source').textContent = '数据来源：'+a.source+'；按交易日更新';
-        document.getElementById('updated').textContent = '最新交易日：'+a.latest.time+' / '+b.latest.time+' · 获取时间：'+new Date().toLocaleTimeString('zh-CN');
+        document.getElementById('statusText').textContent = 'TradingView 图表已嵌入 · 报价卡为历史数据';
+        document.getElementById('source').textContent = '报价卡数据来源：' + a.source + '；按交易日更新';
+        document.getElementById('updated').textContent = '最新交易日：' + a.latest.time + ' / ' + b.latest.time + ' · 获取时间：' + new Date().toLocaleTimeString('zh-CN');
       } catch (err) {
-        document.getElementById('statusText').textContent = '历史数据暂不可用';
-        document.getElementById('updated').textContent = '读取失败：'+String(err.message || err);
+        document.getElementById('statusText').textContent = '历史报价暂不可用';
+        document.getElementById('updated').textContent = '读取失败：' + String(err.message || err);
       }
     }
-    document.getElementById('ranges').addEventListener('click',e=>{
-      const b=e.target.closest('button'); if(!b)return;
-      if (b.dataset.range === '1D') {
-        document.getElementById('statusText').textContent = '1日盘中分钟行情待接入';
-        document.getElementById('updated').textContent = '当前仅有历史日线数据，尚无可验证的分钟级收益率';
-        return;
-      }
-      document.querySelectorAll('#ranges button').forEach(x=>x.classList.toggle('active',x===b));
-      loadHistory(b.dataset.range);
-    });
-    loadHistory('1Y');
+    loadLatestHistory();
   </script>
 </body>
 </html>
