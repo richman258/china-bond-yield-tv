@@ -26,7 +26,7 @@ async function inspectSource(url) {
       try { return new URL(m[1], url).href; } catch { return m[1]; }
     });
     const patterns = [
-      /https?:\\?\/\\?\/[^"'\\s<>]+/gi,
+      /https?:\/\/[^"'\s<>]+/gi,
       /(?:ajax|api|query|curve|history|yield)[A-Za-z0-9_./?=&%-]*/gi
     ];
     const matches = [];
@@ -37,13 +37,14 @@ async function inspectSource(url) {
         if (matches.length >= 30) break;
       }
     }
+    const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
     return {
       ok: response.ok,
       httpStatus: response.status,
       contentType: response.headers.get("content-type"),
       finalUrl: response.url,
       htmlBytes: html.length,
-      pageTitle: (html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1] || "").replace(/<[^>]+>/g, "").trim(),
+      pageTitle: (titleMatch?.[1] || "").replace(/<[^>]+>/g, "").trim(),
       scriptUrls: scripts.slice(0, 30),
       endpointClues: matches.slice(0, 30)
     };
