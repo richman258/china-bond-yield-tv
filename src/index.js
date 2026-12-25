@@ -100,6 +100,68 @@ async function inspectSource(url) {
 }
 
 
+
+async function probeChinaBondHistory(tenor) {
+  if (!["10", "30"].includes(tenor)) {
+    return { ok: false, error: "tenor must be 10 or 30" };
+  }
+
+  // ChinaBond's public history page limits each query to one year.
+  // Probe a short recent window first; do not treat a successful HTTP response as validated data.
+  const now = new Date(Date.now() + 8 * 60 * 60 * 1000);
+  const end = now.toISOString().slice(0, 10);
+  const startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const queryUrl = new URL("/cbweb-cbrc-web/cbrc/historyQuery", "https://yield.chinabond.com.cn");
+  queryUrl.search = new URLSearchParams({
+    startDate,
+    endDate: end,
+    gjqx: tenor,
+    qxId: "hzsylqx",
+    locale: "cn_ZH",
+    mark: "1"
+  }).toString();
+
+  try {
+    const response = await fetch(queryUrl, {
+      headers: { ...HEADERS, "referer": SOURCE_PAGES.chinabond },
+      redirect: "follow",
+      signal: AbortSignal.timeout(15000)
+    });
+    const body = await response.text();
+    const title = (body.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1] || "")
+      .replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim();
+    const tableRows = [...body.matchAll(/<tr\\b[^>]*>([\\s\\S]*?)<\\/tr>/gi)]
+      .slice(0, 18)
+      .map(row => [...row[1].matchAll(/<t[dh]\\b[^>]*>([\\s\\S]*?)<\\/t[dh]>/gi)]
+        .map(cell => cell[1].replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\\s+/g, " ").trim())
+        .filter(Boolean))
+      .filter(row => row.length);
+    const visibleText = body.replace(/<script[\\s\\S]*?<\\/script>/gi, " ")
+      .replace(/<style[\\s\\S]*?<\\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+      .replace(/\\s+/g, " ").trim();
+
+    return {
+      ok: response.ok,
+      httpStatus: response.status,
+      requestedTenor: tenor + "Y",
+      curveId: "hzsylqx",
+      startDate,
+      endDate: end,
+      finalUrl: response.url,
+      contentType: response.headers.get("content-type"),
+      bytesApprox: new TextEncoder().encode(body).length,
+      pageTitle: title,
+      tableRows,
+      visibleTextPreview: visibleText.slice(0, 4500),
+      hasYieldLikeValues: /\\d+\\.\\d{2,}\\s*%?/.test(visibleText),
+      note: "Probe only. Confirm returned rows and units before enabling chart data."
+    };
+  } catch (error) {
+    return { ok: false, requestedTenor: tenor + "Y", error: String(error).slice(0, 240) };
+  }
+}
+
 async function inspectChinaBondControls() {
   try {
     const response = await fetch(SOURCE_PAGES.chinabond, {
@@ -147,6 +209,17 @@ export default {
         source: "CFETS intraday and ChinaBond historical pages identified; automated data endpoints still under validation",
         updatedAt: null,
         message: "No live quote is served until the upstream data endpoint and permitted use are verified."
+      });
+    }
+
+
+    if (url.pathname === "/api/history-probe") {
+      const tenor = url.searchParams.get("tenor") || "10";
+      return json({
+        ok: true,
+        diagnostic: "ChinaBond historical yield query probe",
+        checkedAt: new Date().toISOString(),
+        result: await probeChinaBondHistory(tenor)
       });
     }
 
