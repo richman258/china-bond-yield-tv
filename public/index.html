@@ -46,37 +46,73 @@
     </section>
     <section class="chart-panel">
       <div class="chart-top"><div><div class="chart-title">收益率走势</div><div class="chart-sub">Yield curve history · 单位：%</div></div>
-        <div class="switch" id="ranges"><button data-range="1D" class="active">分时</button><button data-range="1W">1周</button><button data-range="1M">1月</button><button data-range="3M">3月</button><button data-range="1Y">1年</button><button data-range="ALL">全部</button></div>
+        <div class="switch" id="ranges"><button data-range="1D" class="active">日线</button><button data-range="1W">1周</button><button data-range="1M">1月</button><button data-range="3M">3月</button><button data-range="1Y">1年</button><button data-range="ALL">全部*</button></div>
       </div>
       <div class="series"><span class="legend"><i class="swatch"></i>10年期</span><span class="legend"><i class="swatch gold"></i>30年期</span></div>
-      <div id="chart"><div class="empty"><div class="empty-inner"><div class="empty-icon">⌁</div><strong>正在接入可靠的国债收益率数据</strong><p>行情源完成验证后，这里将显示真实盘中走势和历史曲线。当前不会用模拟数据填充图表。</p></div></div></div>
+      <div id="chart"><div class="empty"><div class="empty-inner"><div class="empty-icon">⌁</div><strong>正在接入可靠的国债收益率数据</strong><p>当前显示中债官方历史日线；分时分钟行情仍在寻找可验证的数据源，不会用模拟数据填充。</p></div></div></div>
       <div class="foot"><span id="source">数据来源：待验证官方/授权数据源</span><span id="updated">最后更新：暂无</span></div>
     </section>
-    <div class="notice"><b>数据说明</b>：当前为项目搭建阶段，尚未接入经过验证的实时行情接口。页面不会把期货价格、估算值或过期数据冒充国债收益率。分时数据与历史日线将分别验证后再启用。</div>
+    <div class="notice"><b>数据说明</b>：历史日线来自中债国债收益率曲线，当前可查询近1年；“全部*”暂按近1年显示。日线不是盘中分钟行情，实时收益率接口仍待验证。页面不会用期货价格、估算值或模拟数据冒充收益率。</div>
   </main>
   <script>
     const now = new Date();
     document.getElementById('today').textContent = new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).format(now);
     const chartEl = document.getElementById('chart');
-    let chart;
+    let chart, line10, line30, activeRange = '1Y';
     if (window.LightweightCharts) {
       chart = LightweightCharts.createChart(chartEl, {
         width: chartEl.clientWidth, height: chartEl.clientHeight,
         layout:{background:{type:'solid',color:'#111b2b'},textColor:'#8291a8',fontFamily:'DM Mono, monospace'},
         grid:{vertLines:{color:'#1b293b'},horzLines:{color:'#1b293b'}},
-        rightPriceScale:{borderColor:'#29384d'},timeScale:{borderColor:'#29384d',timeVisible:true,secondsVisible:false},
+        rightPriceScale:{borderColor:'#29384d'},timeScale:{borderColor:'#29384d',timeVisible:false},
         crosshair:{vertLine:{color:'#526783',labelBackgroundColor:'#263b58'},horzLine:{color:'#526783',labelBackgroundColor:'#263b58'}}
       });
+      line10 = chart.addSeries(LightweightCharts.LineSeries,{color:'#6ca8ff',lineWidth:2,priceLineVisible:false,lastValueVisible:true});
+      line30 = chart.addSeries(LightweightCharts.LineSeries,{color:'#e6b85c',lineWidth:2,priceLineVisible:false,lastValueVisible:true});
       new ResizeObserver(()=>chart.applyOptions({width:chartEl.clientWidth,height:chartEl.clientHeight})).observe(chartEl);
+    }
+    function fmtChange(bp) {
+      if (bp === null || bp === undefined) return '暂无前一交易日数据';
+      const sign = bp > 0 ? '+' : '';
+      return sign + bp.toFixed(2) + ' bp（较前一交易日）';
+    }
+    async function loadHistory(range) {
+      activeRange = range;
+      const apiRange = range === '1D' ? '1W' : range === 'ALL' ? '1Y' : range;
+      document.getElementById('statusText').textContent = '正在加载历史收益率';
+      try {
+        const [a,b] = await Promise.all([
+          fetch('/api/history?tenor=10&range='+apiRange).then(r=>r.json()),
+          fetch('/api/history?tenor=30&range='+apiRange).then(r=>r.json())
+        ]);
+        if (!a.ok || !b.ok) throw new Error(a.error || b.error || '历史数据暂不可用');
+        if (chart) {
+          line10.setData(a.data);
+          line30.setData(b.data);
+          chart.timeScale().fitContent();
+        }
+        document.getElementById('y10').textContent = a.latest.value.toFixed(4) + '%';
+        document.getElementById('y30').textContent = b.latest.value.toFixed(4) + '%';
+        document.getElementById('y10').classList.remove('pending');
+        document.getElementById('y30').classList.remove('pending');
+        document.getElementById('c10').textContent = fmtChange(a.changeBp);
+        document.getElementById('c30').textContent = fmtChange(b.changeBp);
+        const empty = chartEl.querySelector('.empty');
+        if (empty) empty.remove();
+        document.getElementById('statusText').textContent = '历史日线已连接 · 实时行情待接入';
+        document.getElementById('source').textContent = '数据来源：'+a.source+'；按交易日更新';
+        document.getElementById('updated').textContent = '最新交易日：'+a.latest.time+' / '+b.latest.time+' · 获取时间：'+new Date().toLocaleTimeString('zh-CN');
+      } catch (err) {
+        document.getElementById('statusText').textContent = '历史数据暂不可用';
+        document.getElementById('updated').textContent = '读取失败：'+String(err.message || err);
+      }
     }
     document.getElementById('ranges').addEventListener('click',e=>{
       const b=e.target.closest('button'); if(!b)return;
       document.querySelectorAll('#ranges button').forEach(x=>x.classList.toggle('active',x===b));
+      loadHistory(b.dataset.range);
     });
-    fetch('/api/status').then(r=>r.json()).then(s=>{
-      document.getElementById('statusText').textContent=s.marketDataEnabled?'等待行情刷新':'数据源未接入';
-      document.getElementById('source').textContent='数据来源：'+s.source;
-    }).catch(()=>{document.getElementById('statusText').textContent='服务状态未知'});
+    loadHistory('1Y');
   </script>
 </body>
 </html>
