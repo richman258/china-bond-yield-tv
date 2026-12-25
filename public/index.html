@@ -48,7 +48,7 @@
     </section>
     <section class="chart-panel">
       <div class="chart-top"><div><div class="chart-title">收益率走势</div><div class="chart-sub">Yield curve history · 单位：%</div></div>
-        <div class="switch" id="ranges"><button data-range="1W">1周</button><button data-range="1M">1月</button><button data-range="3M">3月</button><button data-range="1Y" class="active">1年</button><button data-range="ALL">全部*</button></div>
+        <div class="switch" id="ranges"><button data-range="1D">1日</button><button data-range="1W">1周</button><button data-range="1M">1月</button><button data-range="3M">3月</button><button data-range="1Y" class="active">1年</button><button data-range="ALL">全部*</button></div>
       </div>
       <div class="series"><span class="legend"><i class="swatch"></i>10年期</span><span class="legend"><i class="swatch gold"></i>30年期</span></div>
       <div id="chart"><div class="empty"><div class="empty-inner"><div class="empty-icon">⌁</div><strong>正在接入可靠的国债收益率数据</strong><p>当前显示中债官方历史日线；分时分钟行情仍在寻找可验证的数据源，不会用模拟数据填充。</p></div></div></div>
@@ -111,6 +111,11 @@
     }
     document.getElementById('ranges').addEventListener('click',e=>{
       const b=e.target.closest('button'); if(!b)return;
+      if (b.dataset.range === '1D') {
+        document.getElementById('statusText').textContent = '1日盘中分钟行情待接入';
+        document.getElementById('updated').textContent = '当前仅有历史日线数据，尚无可验证的分钟级收益率';
+        return;
+      }
       document.querySelectorAll('#ranges button').forEach(x=>x.classList.toggle('active',x===b));
       loadHistory(b.dataset.range);
     });
