@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js"></script>
+  
   <style>
     :root{color-scheme:dark;--bg:#0b1220;--panel:#111b2b;--panel2:#0e1726;--line:#223047;--muted:#8291a8;--text:#e8eef8;--green:#31c48d;--red:#ff6b78;--blue:#6ca8ff;--gold:#e6b85c}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,"Noto Sans SC",sans-serif;font-size:14px}
@@ -26,7 +26,7 @@
     .chart-title{font-size:13px;font-weight:700}.chart-sub{font-size:10px;color:var(--muted);margin-top:4px}.switch{display:flex;gap:3px;background:#0a1321;border:1px solid #26354a;padding:3px;border-radius:8px}
     .switch button{border:0;background:transparent;color:var(--muted);padding:7px 10px;border-radius:5px;font:11px "DM Mono",monospace;cursor:pointer}.switch button.active{background:#263c5a;color:#eaf2ff}
     .series{display:flex;gap:16px;padding:12px 18px 0;color:#aebbd0;font-size:11px}.legend{display:flex;align-items:center;gap:7px}.swatch{width:15px;height:3px;border-radius:3px;background:var(--blue)}.swatch.gold{background:var(--gold)}
-    .tv-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tv-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.tv-head{padding:14px 16px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}.tv-head small{display:block;color:var(--muted);font-size:10px;font-weight:400;margin-top:4px}.tv-link-body{padding:20px 16px 22px;min-height:190px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.tv-symbol{font:500 22px "DM Mono",monospace;color:#f1f5fb}.tv-link-body p{color:var(--muted);font-size:12px;line-height:1.7;margin:12px 0 18px}.tv-open{display:inline-flex;align-items:center;justify-content:center;background:#263c5a;color:#eaf2ff;text-decoration:none;border-radius:8px;padding:12px 16px;font-size:13px;font-weight:700}.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;text-align:center;padding:20px}.empty-inner{max-width:340px}.empty-icon{width:42px;height:42px;border:1px solid #34445c;border-radius:13px;margin:0 auto 13px;display:grid;place-items:center;color:var(--gold);font-size:19px}.empty strong{display:block;font-size:13px;margin-bottom:7px}.empty p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
+    .tv-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tv-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.tv-head{padding:14px 16px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}.tv-head small{display:block;color:var(--muted);font-size:10px;font-weight:400;margin-top:4px}.tv-link-body{padding:20px 16px 22px;min-height:190px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.launch-panel{background:linear-gradient(145deg,#142238,#101a2a);border:1px solid var(--line);border-radius:16px;padding:24px 20px;margin-bottom:16px}.launch-title{font-size:18px;font-weight:800}.launch-desc{color:var(--muted);font-size:12px;line-height:1.8;margin:9px 0 18px}.launch-btn{width:100%;border:0;border-radius:10px;background:#2764a5;color:white;padding:16px 18px;font-size:15px;font-weight:800;cursor:pointer}.fallback-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}.fallback-links a{color:#9fc5ff;font-size:12px}.launch-hint{color:var(--muted);font-size:11px;line-height:1.7;margin-top:12px}.tv-symbol{font:500 22px "DM Mono",monospace;color:#f1f5fb}.tv-link-body p{color:var(--muted);font-size:12px;line-height:1.7;margin:12px 0 18px}.tv-open{display:inline-flex;align-items:center;justify-content:center;background:#263c5a;color:#eaf2ff;text-decoration:none;border-radius:8px;padding:12px 16px;font-size:13px;font-weight:700}.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;text-align:center;padding:20px}.empty-inner{max-width:340px}.empty-icon{width:42px;height:42px;border:1px solid #34445c;border-radius:13px;margin:0 auto 13px;display:grid;place-items:center;color:var(--gold);font-size:19px}.empty strong{display:block;font-size:13px;margin-bottom:7px}.empty p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
     .foot{display:flex;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}.foot span:last-child{text-align:right}
     .notice{margin-top:14px;padding:12px 14px;border:1px solid #3d382a;background:#191a1b;border-radius:10px;color:#b9b6a9;font-size:11px;line-height:1.7}.notice b{color:#e6d4a2}
     @media(max-width:760px){.tv-grid{grid-template-columns:1fr}}@media(max-width:600px){.wrap{padding:17px 13px 28px}.top{margin-bottom:22px}.intro h2{font-size:19px}.cards{gap:9px}.yield-card{padding:14px 13px;min-height:112px}.quote{font-size:24px}.chart-top{align-items:flex-start;flex-direction:column}.switch{width:100%;justify-content:space-between}.switch button{flex:1;padding:8px 4px}.series{padding-left:14px}.foot{flex-direction:column}.foot span:last-child{text-align:left}}
@@ -38,65 +38,46 @@
       <div class="brand"><div class="mark">Y</div><div><h1>CHINA BOND YIELD</h1><div class="sub">国债收益率 · MARKET VIEW</div></div></div>
       <div class="status"><i class="dot"></i><span id="statusText">数据源接入中</span></div>
     </header>
-    <section class="intro">
-      <div><div class="eyebrow">CHINA GOVERNMENT BONDS</div><h2>中国国债收益率</h2></div>
-      <div class="date" id="today"></div>
-    </section>
-    <section class="cards">
-      <article class="yield-card"><div class="card-head"><span class="tenor">10年期国债收益率 · 最新历史值</span><span class="tag">10Y CGB</span></div><div class="quote pending" id="y10">等待接入真实行情</div><div class="change" id="c10">暂无有效报价</div></article>
-      <article class="yield-card"><div class="card-head"><span class="tenor">30年期国债收益率 · 最新历史值</span><span class="tag">30Y CGB</span></div><div class="quote pending" id="y30">等待接入真实行情</div><div class="change" id="c30">暂无有效报价</div></article>
+    <section class="launch-panel">
+      <div class="launch-title">10年期 + 30年期国债收益率</div>
+      <div class="launch-desc">一键分别打开 TradingView 的 CN10Y 和 CN30Y 原生图表。两张图可在浏览器标签页之间切换，对照盘中变化和历史走势。</div>
+      <button class="launch-btn" id="openBoth">同时打开 10年和30年收益率图表 ↗</button>
+      <div class="fallback-links">
+        <a href="https://cn.tradingview.com/symbols/TVC-CN10Y/" target="_blank" rel="noopener noreferrer">单独打开 CN10Y</a>
+        <a href="https://cn.tradingview.com/symbols/TVC-CN30Y/" target="_blank" rel="noopener noreferrer">单独打开 CN30Y</a>
+      </div>
+      <div class="launch-hint" id="launchHint">如果浏览器拦截了第二个新标签页，可使用下方两个单独入口。图表数据性质及延迟以 TradingView 页面标注为准。</div>
     </section>
     <section class="tv-grid">
       <article class="tv-panel">
-        <div class="tv-head">10年期国债收益率 · CN10Y<small>TradingView 官方完整图表</small></div>
+        <div class="tv-head">10年期国债收益率 · CN10Y<small>TradingView 官方图表入口</small></div>
         <div class="tv-link-body">
           <div class="tv-symbol">TVC:CN10Y</div>
-          <p>打开 TradingView 原生图表，可使用它自己的盘中、日线和历史周期功能。</p>
-          <a class="tv-open" href="https://cn.tradingview.com/symbols/TVC-CN10Y/" target="_blank" rel="noopener noreferrer">打开 CN10Y 完整图表 ↗</a>
+          <p>中国10年期国债收益率。打开后可自行切换1分钟、日线及更长周期。</p>
+          <a class="tv-open" href="https://cn.tradingview.com/symbols/TVC-CN10Y/" target="_blank" rel="noopener noreferrer">打开 CN10Y ↗</a>
         </div>
       </article>
       <article class="tv-panel">
-        <div class="tv-head">30年期国债收益率 · CN30Y<small>TradingView 官方完整图表</small></div>
+        <div class="tv-head">30年期国债收益率 · CN30Y<small>TradingView 官方图表入口</small></div>
         <div class="tv-link-body">
           <div class="tv-symbol">TVC:CN30Y</div>
-          <p>打开 TradingView 原生图表，可使用它自己的盘中、日线和历史周期功能。</p>
-          <a class="tv-open" href="https://cn.tradingview.com/symbols/TVC-CN30Y/" target="_blank" rel="noopener noreferrer">打开 CN30Y 完整图表 ↗</a>
+          <p>中国30年期国债收益率。打开后可自行切换1分钟、日线及更长周期。</p>
+          <a class="tv-open" href="https://cn.tradingview.com/symbols/TVC-CN30Y/" target="_blank" rel="noopener noreferrer">打开 CN30Y ↗</a>
         </div>
       </article>
     </section>
-    <div class="notice"><b>数据说明</b>：下方按钮打开TradingView官方CN10Y、CN30Y完整图表（不在本页内嵌，避免平台对该品种的嵌入限制）；图表数据性质、更新频率及可能的延迟以TradingView页面标注为准。上方报价卡来自中债官方历史日线，并非实时盘中报价。</div>
   </main>
   <script>
-    const now = new Date();
-    document.getElementById('today').textContent = new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).format(now);
-    function fmtChange(bp) {
-      if (bp === null || bp === undefined) return '暂无前一交易日数据';
-      const sign = bp > 0 ? '+' : '';
-      return sign + bp.toFixed(2) + ' bp（较前一交易日）';
-    }
-    async function loadLatestHistory() {
-      document.getElementById('statusText').textContent = '正在读取最新历史收益率';
-      try {
-        const [a,b] = await Promise.all([
-          fetch('/api/history?tenor=10&range=1W').then(r=>r.json()),
-          fetch('/api/history?tenor=30&range=1W').then(r=>r.json())
-        ]);
-        if (!a.ok || !b.ok) throw new Error(a.error || b.error || '历史数据暂不可用');
-        document.getElementById('y10').textContent = a.latest.value.toFixed(4) + '%';
-        document.getElementById('y30').textContent = b.latest.value.toFixed(4) + '%';
-        document.getElementById('y10').classList.remove('pending');
-        document.getElementById('y30').classList.remove('pending');
-        document.getElementById('c10').textContent = fmtChange(a.changeBp);
-        document.getElementById('c30').textContent = fmtChange(b.changeBp);
-        document.getElementById('statusText').textContent = 'TradingView 图表已嵌入 · 报价卡为历史数据';
-        document.getElementById('source').textContent = '报价卡数据来源：' + a.source + '；按交易日更新';
-        document.getElementById('updated').textContent = '最新交易日：' + a.latest.time + ' / ' + b.latest.time + ' · 获取时间：' + new Date().toLocaleTimeString('zh-CN');
-      } catch (err) {
-        document.getElementById('statusText').textContent = '历史报价暂不可用';
-        document.getElementById('updated').textContent = '读取失败：' + String(err.message || err);
+    document.getElementById('openBoth').addEventListener('click', function () {
+      const first = window.open('https://cn.tradingview.com/symbols/TVC-CN10Y/', '_blank');
+      const second = window.open('https://cn.tradingview.com/symbols/TVC-CN30Y/', '_blank');
+      const hint = document.getElementById('launchHint');
+      if (!first || !second) {
+        hint.textContent = '浏览器可能拦截了其中一个新标签页。请点下方“单独打开 CN10Y / CN30Y”补开另一张图。';
+      } else {
+        hint.textContent = '已请求同时打开两张 TradingView 图表；可在浏览器标签页之间切换对照。';
       }
-    }
-    loadLatestHistory();
-  </script>
+    });
+  </script>t>
 </body>
 </html>
