@@ -34,7 +34,7 @@ npx wrangler deploy
 
 The official ChinaMoney real-time bond yield curve page states that the first curve is published at 09:30 China time on each trading day and refreshed once per minute until 17:00. The curve includes 10-year and 30-year government-bond tenors, with bid, ask, and mean yield curves. This is the intended intraday source, subject to endpoint, access, and permitted-use validation.
 
-Official page: https://www.chinamoney.org.cn/chinese/bkcurvrty/
+Official page: https://www.chinamoney.org.cn/chinese/bkcurvrty/\n\nThe separate ChinaMoney data-interface service describes its market-data subscriptions as services for market-member institutions. Therefore, the public webpage's availability does not by itself establish that an unrestricted API is available for this project. The exact public-data retrieval route and permitted reuse must be confirmed before implementation. Official interface information: https://www.chinamoney.org.cn/chinese/dataInterfaceService/
 
 ### Historical source candidate: ChinaBond
 
