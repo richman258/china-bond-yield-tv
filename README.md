@@ -30,15 +30,21 @@ npx wrangler deploy
 
 ## Data integration plan
 
-### Intraday source candidate: ChinaMoney
+### Intraday source candidate: CFETS / ChinaMoney
 
-The official ChinaMoney real-time bond yield curve page states that the first curve is published at 09:30 China time on each trading day and refreshed once per minute until 17:00. The curve includes 10-year and 30-year government-bond tenors, with bid, ask, and mean yield curves. This is the intended intraday source, subject to endpoint, access, and permitted-use validation.
+The official CFETS English real-time yield-curve page is publicly viewable and includes the 10-year and 30-year Treasury tenors. It states that the curve is published from 09:30 and refreshed every minute until 17:00 on trading days, with bid, ask, and mid-market curves. This is the strongest public intraday source candidate identified so far.
 
-Official page: https://www.chinamoney.org.cn/chinese/bkcurvrty/\n\nThe separate ChinaMoney data-interface service describes its market-data subscriptions as services for market-member institutions. Therefore, the public webpage's availability does not by itself establish that an unrestricted API is available for this project. The exact public-data retrieval route and permitted reuse must be confirmed before implementation. Official interface information: https://www.chinamoney.org.cn/chinese/dataInterfaceService/
+Official page: https://www.chinamoney.org.cn/english/bmkycvrty/
+
+The Chinese page is also available: https://www.chinamoney.org.cn/chinese/bkcurvrty/
+
+Important: the public page being viewable does not prove that its underlying data endpoint is stable or that automated redistribution is permitted. The page's live data endpoint, timestamp semantics, and reuse terms still need validation before enabling automated ingestion.\n\nThe separate ChinaMoney data-interface service describes its market-data subscriptions as services for market-member institutions. Therefore, the public webpage's availability does not by itself establish that an unrestricted API is available for this project. The exact public-data retrieval route and permitted reuse must be confirmed before implementation. Official interface information: https://www.chinamoney.org.cn/chinese/dataInterfaceService/
 
 ### Historical source candidate: ChinaBond
 
-ChinaBond publishes government-bond yield curves with 10-year and 30-year points. Its public description says the end-of-day curve is published on working days at about 17:30 China time. Historical daily observations can support daily, weekly, monthly, and longer-range views once a stable retrieval route and permitted use are confirmed.
+ChinaBond publishes the government-bond yield curve with 10-year and 30-year points. Its public description says end-of-day curves are published on working days at about 17:30 China time. Historical daily observations can support daily, weekly, monthly, and longer-range views once a stable retrieval route and permitted use are confirmed.
+
+Official latest curve: https://yield.chinabond.com.cn/cbweb-cbrc-web/cbrc/more
 
 Official history page: https://yield.chinabond.com.cn/cbweb-cbrc-web/cbrc/showHistory?locale=cn_ZH&mark=1
 
