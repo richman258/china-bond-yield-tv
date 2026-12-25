@@ -12,17 +12,37 @@ const SOURCE_PAGES = {
   chinabond: "https://yield.chinabond.com.cn/cbweb-cbrc-web/cbrc/showHistory?locale=cn_ZH&mark=1"
 };
 
+const HEADERS = {
+  "user-agent": "Mozilla/5.0 (compatible; ChinaBondYieldTV/1.0)",
+  "accept": "text/html,application/xhtml+xml,*/*"
+};
+
 function absoluteUrl(value, base) {
   try { return new URL(value, base).href; } catch { return value; }
+}
+
+function collectMatches(source, keywords, limit = 24) {
+  const found = [];
+  for (const keyword of keywords) {
+    let from = 0;
+    let count = 0;
+    while ((from = source.toLowerCase().indexOf(keyword.toLowerCase(), from)) !== -1 && count < 3) {
+      found.push({
+        keyword,
+        snippet: source.slice(Math.max(0, from - 180), Math.min(source.length, from + 420)).replace(/\s+/g, " ")
+      });
+      from += keyword.length;
+      count++;
+      if (found.length >= limit) return found;
+    }
+  }
+  return found;
 }
 
 async function inspectSource(url) {
   try {
     const response = await fetch(url, {
-      headers: {
-        "user-agent": "Mozilla/5.0 (compatible; ChinaBondYieldTV/1.0)",
-        "accept": "text/html,application/xhtml+xml"
-      },
+      headers: HEADERS,
       signal: AbortSignal.timeout(12000)
     });
     const html = await response.text();
@@ -33,21 +53,31 @@ async function inspectSource(url) {
     const inlineScripts = scriptTags
       .filter(m => !/\bsrc=/i.test(m[1]))
       .map(m => m[2].trim()).filter(Boolean);
-    const keywordSnippets = [];
-    const sourceText = html + "\n" + inlineScripts.join("\n");
-    for (const keyword of ["ajax", "fetch(", "XMLHttpRequest", "bmkycvrty", "yield", "curve", "query", "echarts", ".do", ".json"]) {
-      let from = 0, count = 0;
-      while ((from = sourceText.toLowerCase().indexOf(keyword.toLowerCase(), from)) !== -1 && count < 4) {
-        keywordSnippets.push({ keyword, snippet: sourceText.slice(Math.max(0, from - 180), Math.min(sourceText.length, from + 420)).replace(/\s+/g, " ") });
-        from += keyword.length;
-        count++;
-        if (keywordSnippets.length >= 28) break;
+
+    const assetResults = await Promise.all(scriptUrls.slice(0, 12).map(async assetUrl => {
+      try {
+        const assetResponse = await fetch(assetUrl, {
+          headers: { ...HEADERS, "accept": "*/*" },
+          signal: AbortSignal.timeout(8000)
+        });
+        const body = await assetResponse.text();
+        return {
+          url: assetUrl,
+          httpStatus: assetResponse.status,
+          bytesApprox: new TextEncoder().encode(body).length,
+          clues: collectMatches(body, ["$.ajax", "ajax(", "XMLHttpRequest", "fetch(", "echarts", "series", "dataset", "yield", "curve", ".do", ".json"], 8)
+        };
+      } catch (error) {
+        return { url: assetUrl, error: String(error).slice(0, 160) };
       }
-      if (keywordSnippets.length >= 28) break;
-    }
+    }));
+
+    const forms = [...html.matchAll(/<form\b([^>]*)>/gi)].slice(0, 20).map(m => m[1].slice(0, 500));
+    const iframes = [...html.matchAll(/<iframe\b([^>]*)>/gi)].slice(0, 20).map(m => m[1].slice(0, 500));
+    const interestingInputs = [...html.matchAll(/<input\b[^>]*>/gi)]
+      .map(m => m[0]).filter(x => /name=|id=|type=["']hidden/i.test(x)).slice(0, 40);
     const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-    const chartHints = [...html.matchAll(/(?:id|class)=["'][^"']*(?:chart|curve|yield)[^"']*["']/gi)]
-      .slice(0, 20).map(m => m[0]);
+
     return {
       ok: response.ok,
       httpStatus: response.status,
@@ -57,9 +87,12 @@ async function inspectSource(url) {
       pageTitle: (titleMatch?.[1] || "").replace(/<[^>]+>/g, "").trim(),
       scriptUrls: scriptUrls.slice(0, 30),
       inlineScriptCount: inlineScripts.length,
-      inlineScripts: inlineScripts.map(s => s.slice(0, 5000)).slice(0, 8),
-      chartHints,
-      keywordSnippets
+      inlineScripts: inlineScripts.map(s => s.slice(0, 3000)).slice(0, 8),
+      forms,
+      iframes,
+      interestingInputs,
+      assetResults,
+      pageClues: collectMatches(html, ["$.ajax", "ajax(", "XMLHttpRequest", "fetch(", "echarts", "series", "yield", "curve", "historyQuery", "historyDown", ".do", ".json"], 24)
     };
   } catch (error) {
     return { ok: false, error: String(error).slice(0, 240) };
@@ -82,7 +115,7 @@ export default {
       });
     }
 
-    // Temporary fixed-destination diagnostic; it cannot fetch arbitrary user-supplied URLs.
+    // Fixed-destination diagnostic only; no arbitrary URL proxy is exposed.
     if (url.pathname === "/api/source-probe") {
       const [cfets, chinabond] = await Promise.all([
         inspectSource(SOURCE_PAGES.cfets),
@@ -90,7 +123,7 @@ export default {
       ]);
       return json({
         ok: true,
-        diagnostic: "CFETS inline-script and endpoint inspection",
+        diagnostic: "upstream page, form, iframe and referenced-script inspection",
         checkedAt: new Date().toISOString(),
         sources: { cfets, chinabond }
       });
