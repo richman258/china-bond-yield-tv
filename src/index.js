@@ -228,6 +228,61 @@ async function fetchChinaBondHistory(tenor, range) {
   }
 }
 
+
+async function probeCfetsBusinessAssets() {
+  try {
+    const response = await fetch(SOURCE_PAGES.cfets, {
+      headers: HEADERS,
+      signal: AbortSignal.timeout(15000)
+    });
+    const html = await response.text();
+    const scriptTags = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)];
+    const scriptUrls = scriptTags.map(m => m[1].match(/src=["']([^"']+)["']/i)?.[1])
+      .filter(Boolean).map(x => absoluteUrl(x, response.url));
+    const inline = scriptTags.filter(m => !/\bsrc=/i.test(m[1])).map(m => m[2]).join("\n");
+    const endpointPattern = /["'](\/[^"'\s]{2,180}|https?:\/\/[^"'\s]{8,220})["']/g;
+    const extract = body => {
+      const found = [];
+      for (const match of body.matchAll(endpointPattern)) {
+        const value = match[1];
+        if (/\.js(?:\?|$)|\.css(?:\?|$)|jquery|echarts|bootstrap/i.test(value)) continue;
+        if (!found.includes(value)) found.push(value);
+        if (found.length >= 60) break;
+      }
+      return found;
+    };
+    const businessScripts = scriptUrls.filter(u => !/(jquery|echarts|bootstrap|layui|moment|require|common|header|footer)/i.test(u));
+    const assets = await Promise.all(businessScripts.slice(0, 16).map(async assetUrl => {
+      try {
+        const r = await fetch(assetUrl, { headers: { ...HEADERS, accept: "*/*" }, signal: AbortSignal.timeout(10000) });
+        const body = await r.text();
+        const clues = [];
+        for (const term of ["$.ajax", "$.post", "$.get", "XMLHttpRequest", "fetch(", "axios", "chartData", "yieldCurve", "curveData", "realTime", "ajax"]) {
+          const at = body.toLowerCase().indexOf(term.toLowerCase());
+          if (at >= 0) clues.push({ term, snippet: body.slice(Math.max(0, at - 220), Math.min(body.length, at + 520)).replace(/\s+/g, " ") });
+          if (clues.length >= 8) break;
+        }
+        return { url: assetUrl, httpStatus: r.status, bytesApprox: new TextEncoder().encode(body).length, endpoints: extract(body), clues };
+      } catch (e) {
+        return { url: assetUrl, error: String(e).slice(0, 160) };
+      }
+    }));
+    return {
+      ok: response.ok,
+      httpStatus: response.status,
+      pageUrl: response.url,
+      pageTitle: (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "").replace(/<[^>]+>/g, "").trim(),
+      scriptCount: scriptUrls.length,
+      inlineScriptCount: scriptTags.length - scriptUrls.length,
+      inlineEndpoints: extract(inline),
+      businessScriptCount: businessScripts.length,
+      assets
+    };
+  } catch (e) {
+    return { ok: false, error: String(e).slice(0, 220) };
+  }
+}
+
 async function inspectChinaBondControls() {
   try {
     const response = await fetch(SOURCE_PAGES.chinabond, {
@@ -295,6 +350,15 @@ export default {
         diagnostic: "ChinaBond historical yield query probe",
         checkedAt: new Date().toISOString(),
         result: await probeChinaBondHistory(tenor)
+      });
+    }
+
+    if (url.pathname === "/api/cfets-probe") {
+      return json({
+        ok: true,
+        diagnostic: "CFETS business JavaScript endpoint discovery",
+        checkedAt: new Date().toISOString(),
+        cfets: await probeCfetsBusinessAssets()
       });
     }
 
