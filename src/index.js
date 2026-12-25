@@ -26,26 +26,26 @@ async function inspectSource(url) {
       signal: AbortSignal.timeout(12000)
     });
     const html = await response.text();
-    const scriptTags = [...html.matchAll(/<script([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+    const scriptTags = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)];
     const scriptUrls = scriptTags
       .map(m => m[1].match(/src=["']([^"']+)["']/i)?.[1])
       .filter(Boolean).map(x => absoluteUrl(x, response.url));
     const inlineScripts = scriptTags
-      .filter(m => !/\\bsrc=/i.test(m[1]))
+      .filter(m => !/\bsrc=/i.test(m[1]))
       .map(m => m[2].trim()).filter(Boolean);
     const keywordSnippets = [];
-    const sourceText = html + "\\n" + inlineScripts.join("\\n");
+    const sourceText = html + "\n" + inlineScripts.join("\n");
     for (const keyword of ["ajax", "fetch(", "XMLHttpRequest", "bmkycvrty", "yield", "curve", "query", "echarts", ".do", ".json"]) {
       let from = 0, count = 0;
       while ((from = sourceText.toLowerCase().indexOf(keyword.toLowerCase(), from)) !== -1 && count < 4) {
-        keywordSnippets.push({ keyword, snippet: sourceText.slice(Math.max(0, from - 180), Math.min(sourceText.length, from + 420)).replace(/\\s+/g, " ") });
+        keywordSnippets.push({ keyword, snippet: sourceText.slice(Math.max(0, from - 180), Math.min(sourceText.length, from + 420)).replace(/\s+/g, " ") });
         from += keyword.length;
         count++;
         if (keywordSnippets.length >= 28) break;
       }
       if (keywordSnippets.length >= 28) break;
     }
-    const titleMatch = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i);
+    const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
     const chartHints = [...html.matchAll(/(?:id|class)=["'][^"']*(?:chart|curve|yield)[^"']*["']/gi)]
       .slice(0, 20).map(m => m[0]);
     return {
